@@ -37,6 +37,6 @@ Key features:
 - Rich set of conversion functions from/to between byte[] and other data types.
 - Nested / Fractal tables which can reside inside of master tables values.
 - Incremental backup/restore option.
-- Dbreeze is a foundation for complex data storage solutions (graph/neuro, object, document, text search etc. data layers). Please, study documentation to understand all abilities of DBreeze.
+- DBreeze is a foundation for complex data storage solutions (graph/neuro, object, document, text search etc. data layers). Please, study documentation to understand all abilities of DBreeze.
 
 hhblaze@gmail.com

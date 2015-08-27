@@ -1,8 +1,7 @@
-In this guide we will create customers, orders for customers and search those orders.
+In this guide we will create customers, prototypes of business orders for those customers and determine different search functions.
 
-Create WinForm application. Add NuGet reference to protobuf-net and DBreeze.
-On the form create a button.
-Here is the code of the form:
+Let's create WinForm application, add NuGet reference to protobuf-net and DBreeze.
+On the form create a button and replace code of the form:
 
 ```C#
 using System;
@@ -45,14 +44,14 @@ namespace DBreezeQuickStart
             {
                 engine = new DBreezeEngine(new DBreezeConfiguration { DBreezeDataFolderName = @"D:\temp\DBreezeTest\DBR1" });                
 
-                //Setting default serializer for Protobuf
+                //Setting default serializer for DBreeze
                 DBreeze.Utils.CustomSerializator.ByteArraySerializator = ProtobufSerializer.SerializeProtobuf;
                 DBreeze.Utils.CustomSerializator.ByteArrayDeSerializator = ProtobufSerializer.DeserializeProtobuf;
             }
         }
 
         /// <summary>
-        /// --------------------------------------    START TEST HERE   -------------------------------------
+        /// --------------------------------------    STARTING TEST HERE   -------------------------------------
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
@@ -74,6 +73,9 @@ namespace DBreezeQuickStart
             ////Test select
             //using (var tran = engine.GetTransaction())
             //{
+            //    //var xrow = tran.Select<int, int>("t1");
+            //    //if(row.Exists) {Console.WriteLine(row.Key.ToString() + row.Value.ToString());}
+            //
             //    foreach (var row in tran.SelectForward<int, int>("t1"))
             //    {
             //        Console.WriteLine(row.Value);
@@ -197,28 +199,29 @@ namespace DBreezeQuickStart
             {
                 using (var tran = engine.GetTransaction())
                 {
-                    //In table Customers under index 1 we will have nested table with customers
+                    //In table Customers under key 1 we will have nested table with customers
                     var tbl = tran.InsertTable<int>("Customers", 1, 0);
                     //Under index 2 we will have monotonically grown id
 
                     if (cust.Id < 1)
                     {
-                        //Insert, getting new ID
+                        //Insert
+                        //Getting new ID for the customer
                         cust.Id = tran.Select<int, long>("Customers", 2).Value + 1;
-                        //and inserting id back into index 2
+                        //and inserting id back into key 2
                         tran.Insert<int, long>("Customers", 2, cust.Id);
                     }
 
-                    //Inserting or updating customer
+                    //Inserting or updating of the customer
                     tbl.Insert<long, Customer>(cust.Id, cust);
 
                     //Committing entry
                     tran.Commit();
                 }
 
+                 //Checking if customer is saved
                 using (var tran = engine.GetTransaction())
-                {
-                    //Checking if customer is saved
+                {                   
                     var tbl = tran.SelectTable<int>("Customers", 1, 0);
                     var row = tbl.Select<long, Customer>(cust.Id);
                     if (row.Exists)
@@ -244,47 +247,46 @@ namespace DBreezeQuickStart
             try
             {
                 /*
-                In our case, we will store orders of all customers in one table Orders.
-                Of course we could create for every customer his own Table, like Order1, Order2...etc
+                In our case, we will store orders of all customers in one table "Orders".
+                Of course we could create for every customer his own table, like Order1, Order2...etc
 
-                Later we will want to search orders:
-                    1. by ID
-                    2. by DateTime From-To
-                    3. by CustomerId and DateTime From-To
+                Later we are planning to search orders:
+                    1. by Order.Id
+                    2. by Order.udtCreated From-To
+                    3. by Order.CustomerId and Order.udtCreated From-To
 
-                    To fulfill 2 and 3 we will need several extra indexes.
+                    To fulfill 2 and 3 conditions we will need to store several extra indicies.
 
                 */                
                 using (var tran = engine.GetTransaction())
                 {
+                    //Under key 1 we want to store nested table with orders
                     var tbl = tran.InsertTable<int>("Orders", 1, 0);
-                    //Under index 2 we will have monotonically grown id
+                    //Under key 2 we will store monotonically grown id for orders
 
-                    //Index for search type 2
+                    //Index table for the second search condition under key 3
                     var tblDateIndex = tran.InsertTable<int>("Orders", 3, 0);
-                    //Index for for search type 3
+                    //Index table for the third search condition under key 4
                     var tblCustomerAndDateIndex = tran.InsertTable<int>("Orders", 4, 0);
 
                     byte[] key = null;
 
                     if (order.Id < 1)
                     {
-                        //Under index 2 we will store counter for unique orders id
                         //Insert, getting new ID
                         order.Id = tran.Select<int, long>("Orders", 2).Value + 1;
                         //and inserting id back into index 2
                         tran.Insert<int, long>("Orders", 2, order.Id);
 
-                        //Inserting secondary index tblDateIndex
+                        //Inserting secondary index into tblDateIndex.
                         //Index will be complex and will let us search orders by creation DateTime
-                        //We will store this index in nested table under index 3 of table Orders
                         key = order.udtCreated.To_8_bytes_array().Concat(order.Id.To_8_bytes_array_BigEndian());
-                        //As a key we create composite key date+uniqueOrderIndex as Value reference to table with orders
-                        //As a value we could use the same order (a bit redundancy for the speed) or even real reference for SelectDirect
+                        //Here we have composite key date+uniqueOrderIndex (read docu). Value will be Id of the order stored in tbl.
+                        //As a value we could also use the same order as in tbl (redundant storage for the higher speed) or pointer to the key/value in tbl for SelectDirect (read docu)
                         tblDateIndex.Insert<byte[], long>(key, order.Id);
 
 
-                        //Inserting secondary index for Search of type 3
+                        //Inserting secondary index into tblCustomerAndDateIndex 
                         //Key will start from CustomerId, then comes dateTime and then unique id of the order
                         key = order.CustomerId.To_8_bytes_array_BigEndian().ConcatMany(order.udtCreated.To_8_bytes_array(),order.Id.To_8_bytes_array_BigEndian());
                         tblCustomerAndDateIndex.Insert<byte[], long>(key, order.Id);
@@ -293,7 +295,7 @@ namespace DBreezeQuickStart
                     //Inserting or updating customer
                     tbl.Insert<long, Order>(order.Id, order);
 
-                    //Commiting entry
+                    //Committing entry
                     tran.Commit();
                 }                
             }

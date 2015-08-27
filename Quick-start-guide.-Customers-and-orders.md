@@ -1,10 +1,8 @@
 In this guide we will create customers, orders for customers and search those orders.
 
-Create WinForm application.
-Add NuGet reference to protobuf-net and DBreeze from Nuget.
+Create WinForm application. Add NuGet reference to protobuf-net and DBreeze.
 On the form create a button.
-
-Here is the code of the form.
+Here is the code of the form:
 
 ```C#
 using System;

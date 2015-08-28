@@ -251,6 +251,8 @@ namespace DBreezeQuickStart
                 //Checking if customer is saved
                 using (var tran = engine.GetTransaction())
                 {
+                    //using SelectTable instead of InsertTable (read docu). In short if we plan to write and/or to read
+                    //from nested table during one transaction then we use InsertTable, if only to read - then SelectTable.                    
                     var tbl = tran.SelectTable<int>("Customers", 1, 0);
                     var row = tbl.Select<long, Customer>(cust.Id);
                     if (row.Exists)

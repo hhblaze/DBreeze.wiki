@@ -65,6 +65,11 @@ namespace DBreezeQuickStart
         [ProtoBuf.ProtoContract]
         public class Order
         {
+            public Order()
+            {
+                udtCreated = DateTime.UtcNow;
+            }
+
             [ProtoBuf.ProtoMember(1, IsRequired = true)]
             public long Id { get; set; }
 
@@ -128,12 +133,12 @@ namespace DBreezeQuickStart
 
             //for (int i = 0; i < 5; i++)
             //{
-            //    Test_InsertOrder(new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow });
+            //    Test_InsertOrder(new Order { CustomerId = customer.Id });
             //}
             //or inserting batch of orders
             Test_InsertOrders(
                 Enumerable.Range(1, 5)
-                .Select(r => new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow })
+                .Select(r => new Order { CustomerId = customer.Id })
                 );
 
 
@@ -145,12 +150,12 @@ namespace DBreezeQuickStart
 
             //for (int i = 0; i < 8; i++)
             //{
-            //    Test_InsertOrder(new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow });
+            //    Test_InsertOrder(new Order { CustomerId = customer.Id });
             //}
             //or inserting batch of orders
             Test_InsertOrders(
                 Enumerable.Range(1, 8)
-                .Select(r => new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow })
+                .Select(r => new Order { CustomerId = customer.Id })
                 );
 
             //Getting all orders

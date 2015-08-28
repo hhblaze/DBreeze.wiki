@@ -217,6 +217,12 @@ namespace DBreezeQuickStart
             {
                 using (var tran = engine.GetTransaction())
                 {
+                    //We don't need this line because we write only into one root table. 
+                    //Add more table names for safe transaction operations among multiple
+                    //root tables (read docu)
+                    tran.SynchronizeTables("Customers");
+
+
                     //In table Customers under key 1 we will have nested table with customers
                     var tbl = tran.InsertTable<int>("Customers", 1, 0);
                     //Under index 2 we will have monotonically grown id
@@ -278,6 +284,11 @@ namespace DBreezeQuickStart
                 */
                 using (var tran = engine.GetTransaction())
                 {
+                    //We don't need this line because we write only into one root table. 
+                    //Add more table names for safe transaction operations among multiple
+                    //root tables (read docu)
+                    tran.SynchronizeTables("Orders");
+
                     //Under key 1 we want to store nested table with orders
                     var tbl = tran.InsertTable<int>("Orders", 1, 0);
                     //Under key 2 we will store monotonically grown id for orders
@@ -348,9 +359,9 @@ namespace DBreezeQuickStart
                 using (var tran = engine.GetTransaction())
                 {
 
-                    //We don't need this line because we write only in one root table. 
+                    //We don't need this line because we write only into one root table. 
                     //Add more table names for safe transaction operations among multiple
-                    //root tables
+                    //root tables (read docu)
                     tran.SynchronizeTables("Orders");
 
                     //Under key 1 we want to store nested table with orders

@@ -537,4 +537,4 @@ namespace DBreezeQuickStart
 
 ```
 
-![](http://counter1.freecounterstat.ovh/private/freecounterstat.php?c=8e8af6013a55bffb9b916a9252f6bdbf)
+![Image of Build](http://counter1.freecounterstat.ovh/private/freecounterstat.php?c=8e8af6013a55bffb9b916a9252f6bdbf)

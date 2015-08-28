@@ -36,13 +36,14 @@ namespace DBreezeQuickStart
 
             if (engine != null)
                 engine.Dispose();
-        }       
+        }
 
         void InitDb()
         {
             if (engine == null)
             {
-                engine = new DBreezeEngine(new DBreezeConfiguration { DBreezeDataFolderName = @"D:\temp\DBreezeTest\DBR1" });                
+                engine = new DBreezeEngine(new DBreezeConfiguration { DBreezeDataFolderName = @"S:\temp\DBreezeTest\DBR1" });
+                //engine = new DBreezeEngine(new DBreezeConfiguration { DBreezeDataFolderName = @"C:\temp" });
 
                 //Setting default serializer for DBreeze
                 DBreeze.Utils.CustomSerializator.ByteArraySerializator = ProtobufSerializer.SerializeProtobuf;
@@ -50,118 +51,6 @@ namespace DBreezeQuickStart
             }
         }
 
-        /// <summary>
-        /// --------------------------------------    STARTING TEST HERE   -------------------------------------
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void button1_Click(object sender, EventArgs e)
-        {
-            //One time db init
-            this.InitDb();
-
-            //Simple test
-
-            ////Test insert
-            //using (var tran = engine.GetTransaction())
-            //{
-            //    tran.Insert<int, int>("t1", 1, 1);
-            //    tran.Insert<int, int>("t1", 1, 2);
-            //    tran.Commit();
-            //}
-
-            ////Test select
-            //using (var tran = engine.GetTransaction())
-            //{
-            //    //var xrow = tran.Select<int, int>("t1");
-            //    //if(row.Exists) {Console.WriteLine(row.Key.ToString() + row.Value.ToString());}
-            //
-            //    foreach (var row in tran.SelectForward<int, int>("t1"))
-            //    {
-            //        Console.WriteLine(row.Value);
-            //    }
-            //}
-
-
-            //More complex test
-
-            //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  RUN ONLY ONCE, THEN CLEAR DB
-
-            Order order = null;
-
-            //Inserting CustomerId 1
-            var customer = new Customer() { Name = "Tino Zanner" };
-            Test_InsertCustomer(customer);
-
-            //Inserting orders for customer 1
-            for (int i = 0; i < 5; i++)
-            {
-                order = new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow };
-                Test_InsertOrder(order);
-            }
-
-            //Inserting CustomerId 2
-            customer = new Customer() { Name = "Michael Hinze" };
-            Test_InsertCustomer(customer);
-
-            //Inserting orders for customer 2
-            for (int i = 0; i < 8; i++)
-            {
-                order = new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow };
-                Test_InsertOrder(order);
-            }
-
-            //Getting all orders
-            Console.WriteLine("All orders");
-            Test_GetOrdersByDateTime(DateTime.MinValue, DateTime.MaxValue);
-
-            //Getting Orders of customer 1
-            Console.WriteLine("Orders of customer 1");
-            Test_GetOrdersByCustomerIdAndDateTime(1,DateTime.MinValue, DateTime.MaxValue);
-
-            //Getting Orders of customer 2
-            Console.WriteLine("Orders of customer 2");
-            Test_GetOrdersByCustomerIdAndDateTime(2, DateTime.MinValue, DateTime.MaxValue);
-
-            /*
-            Result: 
-            Inserted CustomerId: 1, Name: Tino Zanner
-            Inserted CustomerId: 2, Name: Michael Hinze
-            All orders
-            27.08.2015 15:51:56.773 orderId: 1
-            27.08.2015 15:51:56.797 orderId: 2
-            27.08.2015 15:51:56.808 orderId: 3
-            27.08.2015 15:51:56.818 orderId: 4
-            27.08.2015 15:51:56.828 orderId: 5
-            27.08.2015 15:51:56.846 orderId: 6
-            27.08.2015 15:51:56.856 orderId: 7
-            27.08.2015 15:51:56.866 orderId: 8
-            27.08.2015 15:51:56.875 orderId: 9
-            27.08.2015 15:51:56.911 orderId: 10
-            27.08.2015 15:51:56.920 orderId: 11
-            27.08.2015 15:51:56.929 orderId: 12
-            27.08.2015 15:51:56.938 orderId: 13
-            Orders of customer 1
-            27.08.2015 15:51:56.773 orderId: 1
-            27.08.2015 15:51:56.797 orderId: 2
-            27.08.2015 15:51:56.808 orderId: 3
-            27.08.2015 15:51:56.818 orderId: 4
-            27.08.2015 15:51:56.828 orderId: 5
-            Orders of customer 2
-            27.08.2015 15:51:56.846 orderId: 6
-            27.08.2015 15:51:56.856 orderId: 7
-            27.08.2015 15:51:56.866 orderId: 8
-            27.08.2015 15:51:56.875 orderId: 9
-            27.08.2015 15:51:56.911 orderId: 10
-            27.08.2015 15:51:56.920 orderId: 11
-            27.08.2015 15:51:56.929 orderId: 12
-            27.08.2015 15:51:56.938 orderId: 13
-            */
-            return;
-
-
-          
-        }
 
         [ProtoBuf.ProtoContract]
         public class Customer
@@ -186,8 +75,137 @@ namespace DBreezeQuickStart
             /// Order datetime creation
             /// </summary>
             [ProtoBuf.ProtoMember(3, IsRequired = true)]
-            public DateTime udtCreated { get; set; }            
+            public DateTime udtCreated { get; set; }
         }
+
+        /// <summary>
+        /// --------------------------------------    STARTING TEST HERE   -------------------------------------
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void button1_Click(object sender, EventArgs e)
+        {          
+            //One time db init
+            this.InitDb();
+
+            //Simple test
+
+            ////Test insert
+            //using (var tran = engine.GetTransaction())
+            //{
+            //    tran.Insert<int, int>("t1", 1, 1);
+            //    tran.Insert<int, int>("t1", 1, 2);
+            //    tran.Commit();
+            //}
+
+            ////Test select
+            //using (var tran = engine.GetTransaction())
+            //{
+            //    var xrow = tran.Select<int, int>("t1",1);
+            //    if (xrow.Exists)
+            //    {
+            //        Console.WriteLine(xrow.Key.ToString() + xrow.Value.ToString());
+            //    }
+
+            //    //or
+
+            //    foreach (var row in tran.SelectForward<int, int>("t1"))
+            //    {
+            //        Console.WriteLine(row.Value);
+            //    }
+            //}
+
+
+            //More complex test
+
+            //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  RUN ONLY ONCE, THEN CLEAR DB
+
+            //Inserting CustomerId 1
+            var customer = new Customer() { Name = "Tino Zanner" };
+            Test_InsertCustomer(customer);
+
+            //Inserting orders for customer 1
+
+            //for (int i = 0; i < 5; i++)
+            //{
+            //    Test_InsertOrder(new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow });
+            //}
+            //or inserting batch of orders
+            Test_InsertOrders(
+                Enumerable.Range(1, 5)
+                .Select(r => new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow })
+                );
+
+
+            //Inserting CustomerId 2
+            customer = new Customer() { Name = "Michael Hinze" };
+            Test_InsertCustomer(customer);
+
+            //Inserting orders for customer 2
+
+            //for (int i = 0; i < 8; i++)
+            //{
+            //    Test_InsertOrder(new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow });
+            //}
+            //or inserting batch of orders
+            Test_InsertOrders(
+                Enumerable.Range(1, 8)
+                .Select(r => new Order { CustomerId = customer.Id, udtCreated = DateTime.UtcNow })
+                );
+
+            //Getting all orders
+            Console.WriteLine("All orders");
+            Test_GetOrdersByDateTime(DateTime.MinValue, DateTime.MaxValue);
+
+            //Getting Orders of customer 1
+            Console.WriteLine("Orders of customer 1");
+            Test_GetOrdersByCustomerIdAndDateTime(1, DateTime.MinValue, DateTime.MaxValue);
+
+            //Getting Orders of customer 2
+            Console.WriteLine("Orders of customer 2");
+            Test_GetOrdersByCustomerIdAndDateTime(2, DateTime.MinValue, DateTime.MaxValue);
+
+            /*
+            Result: 
+            Inserted CustomerId: 1, Name: Tino Zanner
+            Inserted CustomerId: 2, Name: Michael Hinze
+            All orders
+            28.08.2015 07:15:57.734 orderId: 1
+            28.08.2015 07:15:57.740 orderId: 2
+            28.08.2015 07:15:57.743 orderId: 3
+            28.08.2015 07:15:57.743 orderId: 4
+            28.08.2015 07:15:57.743 orderId: 5
+            28.08.2015 07:15:57.757 orderId: 6
+            28.08.2015 07:15:57.758 orderId: 7
+            28.08.2015 07:15:57.758 orderId: 8
+            28.08.2015 07:15:57.759 orderId: 9
+            28.08.2015 07:15:57.759 orderId: 10
+            28.08.2015 07:15:57.759 orderId: 11
+            28.08.2015 07:15:57.760 orderId: 12
+            28.08.2015 07:15:57.760 orderId: 13
+            Orders of customer 1
+            28.08.2015 07:15:57.734 orderId: 1
+            28.08.2015 07:15:57.740 orderId: 2
+            28.08.2015 07:15:57.743 orderId: 3
+            28.08.2015 07:15:57.743 orderId: 4
+            28.08.2015 07:15:57.743 orderId: 5
+            Orders of customer 2
+            28.08.2015 07:15:57.757 orderId: 6
+            28.08.2015 07:15:57.758 orderId: 7
+            28.08.2015 07:15:57.758 orderId: 8
+            28.08.2015 07:15:57.759 orderId: 9
+            28.08.2015 07:15:57.759 orderId: 10
+            28.08.2015 07:15:57.759 orderId: 11
+            28.08.2015 07:15:57.760 orderId: 12
+            28.08.2015 07:15:57.760 orderId: 13
+            */
+            return;
+
+
+
+        }
+
+
 
         /// <summary>
         /// 
@@ -219,9 +237,9 @@ namespace DBreezeQuickStart
                     tran.Commit();
                 }
 
-                 //Checking if customer is saved
+                //Checking if customer is saved
                 using (var tran = engine.GetTransaction())
-                {                   
+                {
                     var tbl = tran.SelectTable<int>("Customers", 1, 0);
                     var row = tbl.Select<long, Customer>(cust.Id);
                     if (row.Exists)
@@ -235,7 +253,7 @@ namespace DBreezeQuickStart
 
                 throw;
             }
-           
+
         }
 
         /// <summary>
@@ -257,7 +275,7 @@ namespace DBreezeQuickStart
 
                     To fulfill 2 and 3 conditions we will need to store several extra indicies.
 
-                */                
+                */
                 using (var tran = engine.GetTransaction())
                 {
                     //Under key 1 we want to store nested table with orders
@@ -288,7 +306,7 @@ namespace DBreezeQuickStart
 
                         //Inserting secondary index into tblCustomerAndDateIndex 
                         //Key will start from CustomerId, then comes dateTime and then unique id of the order
-                        key = order.CustomerId.To_8_bytes_array_BigEndian().ConcatMany(order.udtCreated.To_8_bytes_array(),order.Id.To_8_bytes_array_BigEndian());
+                        key = order.CustomerId.To_8_bytes_array_BigEndian().ConcatMany(order.udtCreated.To_8_bytes_array(), order.Id.To_8_bytes_array_BigEndian());
                         tblCustomerAndDateIndex.Insert<byte[], long>(key, order.Id);
                     }
 
@@ -297,7 +315,83 @@ namespace DBreezeQuickStart
 
                     //Committing entry
                     tran.Commit();
-                }                
+                }
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="order"></param>
+        void Test_InsertOrders(IEnumerable<Order> orders)
+        {
+            try
+            {
+                /*
+                In our case, we will store orders of all customers in one table "Orders".
+                Of course we could create for every customer his own table, like Order1, Order2...etc
+
+                Later we are planning to search orders:
+                    1. by Order.Id
+                    2. by Order.udtCreated From-To
+                    3. by Order.CustomerId and Order.udtCreated From-To
+
+                    To fulfill 2 and 3 conditions we will need to store several extra indicies.
+
+                */
+                using (var tran = engine.GetTransaction())
+                {
+
+                    //We don't need this line because we write only in one root table. 
+                    //Add more table names for safe transaction operations among multiple
+                    //root tables
+                    tran.SynchronizeTables("Orders");
+
+                    //Under key 1 we want to store nested table with orders
+                    var tbl = tran.InsertTable<int>("Orders", 1, 0);
+                    //Under key 2 we will store monotonically grown id for orders
+                    //Index table for the second search condition under key 3
+                    var tblDateIndex = tran.InsertTable<int>("Orders", 3, 0);
+                    //Index table for the third search condition under key 4
+                    var tblCustomerAndDateIndex = tran.InsertTable<int>("Orders", 4, 0);
+
+                    byte[] key = null;
+
+                    foreach (var ord in orders)
+                    {
+                        if (ord.Id < 1)
+                        {
+                            //Insert, getting new ID
+                            ord.Id = tran.Select<int, long>("Orders", 2).Value + 1;
+                            //and inserting id back into index 2
+                            tran.Insert<int, long>("Orders", 2, ord.Id);
+
+                            //Inserting secondary index into tblDateIndex.
+                            //Index will be complex and will let us search orders by creation DateTime
+                            key = ord.udtCreated.To_8_bytes_array().Concat(ord.Id.To_8_bytes_array_BigEndian());
+                            //Here we have composite key date+uniqueOrderIndex (read docu). Value will be Id of the order stored in tbl.
+                            //As a value we could also use the same order as in tbl (redundant storage for the higher speed) or pointer to the key/value in tbl for SelectDirect (read docu)
+                            tblDateIndex.Insert<byte[], long>(key, ord.Id);
+                            
+                            //Inserting secondary index into tblCustomerAndDateIndex 
+                            //Key will start from CustomerId, then comes dateTime and then unique id of the order
+                            key = ord.CustomerId.To_8_bytes_array_BigEndian().ConcatMany(ord.udtCreated.To_8_bytes_array(), ord.Id.To_8_bytes_array_BigEndian());
+                            tblCustomerAndDateIndex.Insert<byte[], long>(key, ord.Id);
+                        }
+
+                        //Inserting or updating customer
+                        tbl.Insert<long, Order>(ord.Id, ord);
+                    }
+
+                    //Committing all changes
+                    tran.Commit();
+                }
             }
             catch (Exception)
             {
@@ -323,7 +417,7 @@ namespace DBreezeQuickStart
                     byte[] keyFrom = from.To_8_bytes_array().Concat(long.MinValue.To_8_bytes_array_BigEndian());
                     byte[] keyTo = to.To_8_bytes_array().Concat(long.MaxValue.To_8_bytes_array_BigEndian());
 
-                    foreach(var row in tblDateIndex.SelectForwardFromTo<byte[],long>(keyFrom,true,keyTo,true))
+                    foreach (var row in tblDateIndex.SelectForwardFromTo<byte[], long>(keyFrom, true, keyTo, true))
                     {
                         var order = tbl.Select<long, Order>(row.Value);
                         if (order.Exists)
@@ -348,8 +442,8 @@ namespace DBreezeQuickStart
                     var tbl = tran.SelectTable<int>("Orders", 1, 0);
                     var tblCustomerAndDateIndex = tran.SelectTable<int>("Orders", 4, 0);
 
-                    byte[] keyFrom = customerId.To_8_bytes_array_BigEndian().ConcatMany(from.To_8_bytes_array(),long.MinValue.To_8_bytes_array_BigEndian());
-                    byte[] keyTo = customerId.To_8_bytes_array_BigEndian().ConcatMany(to.To_8_bytes_array(),long.MaxValue.To_8_bytes_array_BigEndian());
+                    byte[] keyFrom = customerId.To_8_bytes_array_BigEndian().ConcatMany(from.To_8_bytes_array(), long.MinValue.To_8_bytes_array_BigEndian());
+                    byte[] keyTo = customerId.To_8_bytes_array_BigEndian().ConcatMany(to.To_8_bytes_array(), long.MaxValue.To_8_bytes_array_BigEndian());
 
                     foreach (var row in tblCustomerAndDateIndex.SelectForwardFromTo<byte[], long>(keyFrom, true, keyTo, true))
                     {

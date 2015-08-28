@@ -1,4 +1,4 @@
-In this guide we will create customers, prototypes of business orders for those customers and determine different search functions.
+In this guide we will create customers, prototypes of business orders for these customers and determine different search functions.
 
 Let's create WinForm application, add NuGet reference to protobuf-net and DBreeze.
 On the form create a button and replace code of the form with this one:

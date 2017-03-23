@@ -98,7 +98,7 @@ namespace DbsRestorer
         /// <summary>
         /// Inserting customer
         /// </summary>
-        /// <param name="cust"></param>
+        /// <param name="customer"></param>
         void Test_InsertCustomer(Customer customer)
         {
             try
@@ -110,6 +110,7 @@ namespace DbsRestorer
 
                 using (var t = engine.GetTransaction())
                 {
+                    //https://goo.gl/Kwm9aq
                     //This line with a list of tables we need in case if we modify morethen 1 table inside of transaction
                     t.SynchronizeTables("Customers");
 
@@ -163,6 +164,7 @@ namespace DbsRestorer
 
                 using (var t = engine.GetTransaction())
                 {
+                    //https://goo.gl/Kwm9aq
                     //This line with a list of tables we need in case if we modify morethen 1 table inside of transaction
                     t.SynchronizeTables("Orders");
 

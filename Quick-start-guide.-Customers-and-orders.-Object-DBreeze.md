@@ -164,8 +164,8 @@ namespace DbsRestorer
 
                 using (var t = engine.GetTransaction())
                 {
-                    //https://goo.gl/Kwm9aq
                     //This line with a list of tables we need in case if we modify morethen 1 table inside of transaction
+                    //Documentation https://goo.gl/Kwm9aq
                     t.SynchronizeTables("Orders");
 
                     foreach (var order in orders)
@@ -182,7 +182,7 @@ namespace DbsRestorer
                                  //to Get order by ID
                                  new DBreeze.Objects.DBreezeIndex(1,order.Id) { PrimaryIndex = true },
                                  //to get orders in specified time interval
-                                 new DBreeze.Objects.DBreezeIndex(2,order.udtCreated),
+                                 new DBreeze.Objects.DBreezeIndex(2,order.udtCreated) { AddPrimaryToTheEnd = true }, //AddPrimaryToTheEnd by default is true
                                  //to get orders in specified time range for specific customer
                                  new DBreeze.Objects.DBreezeIndex(3,order.CustomerId, order.udtCreated)
                              },
@@ -306,5 +306,6 @@ namespace DbsRestorer
         }
     }
 }
+
 
 ```

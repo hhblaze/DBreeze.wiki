@@ -1,0 +1,308 @@
+In this guide we will create customers, prototypes of business orders for these customers and determine different search functions.
+NuGet reference to NetJSON and DBreeze is needed.
+
+```C#
+using System;
+using System.Collections.Generic;
+using DBreeze;
+using DBreeze.Utils;
+using System.Linq;
+
+namespace DbsRestorer
+{
+    public class CustomersAndOrders
+    {
+        DBreezeEngine engine = null;
+
+        public CustomersAndOrders(DBreezeEngine eng)
+        {
+            this.engine = eng;
+
+            if(engine == null)
+                engine = new DBreezeEngine(@"D:\Temp\x1");
+
+            //Setting up NetJSON serializer (from NuGet) to be used by DBreeze
+            DBreeze.Utils.CustomSerializator.ByteArraySerializator = (object o) => { return NetJSON.NetJSON.Serialize(o).To_UTF8Bytes(); };
+            DBreeze.Utils.CustomSerializator.ByteArrayDeSerializator = (byte[] bt, Type t) => { return NetJSON.NetJSON.Deserialize(t, bt.UTF8_GetString()); };
+        }
+
+        
+        public class Customer
+        {
+            public long Id { get; set; } = 0;         
+            public string Name { get; set; }
+        }
+
+        
+        public class Order
+        {
+            public Order()
+            {
+                udtCreated = DateTime.UtcNow;
+            }
+            public long Id { get; set; } = 0;            
+            public long CustomerId { get; set; }
+            /// <summary>
+            /// Order datetime creation
+            /// </summary>            
+            public DateTime udtCreated { get; set; }
+        }
+
+
+        public void Start()
+        {
+
+            //Inserting CustomerId 1
+            var customer = new Customer() { Name = "Tino Zanner" };
+            Test_InsertCustomer(customer);
+
+            //Inserting some orders for this customer
+            Test_InsertOrders(
+                Enumerable.Range(1, 5)
+                .Select(r => new Order { CustomerId = customer.Id })
+                );
+
+            //Inserting CustomerId 2
+            customer = new Customer() { Name = "Michael Hinze" };
+            Test_InsertCustomer(customer);
+
+            //Inserting some orders for this customer
+            Test_InsertOrders(
+                Enumerable.Range(1, 8)
+                .Select(r => new Order { CustomerId = customer.Id })
+                );
+
+
+            //-------------------------- Various data retrieving
+
+            //Getting Customer ById
+            Test_GetCustomerById(2);
+
+            //Getting Customer ByName
+            Test_GetCustomerByFreeText("ichael");
+
+            //Getting all orders
+            Console.WriteLine("All orders");
+            Test_GetOrdersByDateTimeRange(DateTime.MinValue, DateTime.MaxValue);
+
+            //Getting Orders of customer 1
+            Console.WriteLine("Orders of customer 1");
+            Test_GetOrdersByCustomerIdAndDateTimeRange(1, DateTime.MinValue, DateTime.MaxValue);
+
+            ////Getting Orders of customer 2
+            Console.WriteLine("Orders of customer 2");
+            Test_GetOrdersByCustomerIdAndDateTimeRange(2, DateTime.MinValue, DateTime.MaxValue);
+
+        }
+
+        /// <summary>
+        /// Inserting customer
+        /// </summary>
+        /// <param name="cust"></param>
+        void Test_InsertCustomer(Customer customer)
+        {
+            try
+            {
+                /*
+                    We are going to store all customers in one table
+                    Later we are going to search customer by its ID and by Name
+                */
+
+                using (var t = engine.GetTransaction())
+                {
+                    //This line with a list of tables we need in case if we modify morethen 1 table inside of transaction
+                    t.SynchronizeTables("Customers");
+
+                    bool newEntity = customer.Id == 0;
+                    if(newEntity)
+                        customer.Id = t.ObjectGetNewIdentity<long>("Customers");
+                    
+                    t.ObjectInsert("Customers", new DBreeze.Objects.DBreezeObject<Customer>
+                    {
+                        NewEntity = newEntity,
+                        Entity = customer,
+                        Indexes = new List<DBreeze.Objects.DBreezeIndex>
+                        {
+                            //to Get customer by ID
+                            new DBreeze.Objects.DBreezeIndex(1,customer.Id) { PrimaryIndex = true },
+                        }
+                    }, false);
+
+                    //Setting text search index. We will store text-search 
+                    //indexes concerning customers in table "TS_Customers".
+                    //Second parameter is a reference to the customer ID.
+                    t.TextInsert("TS_Customers", customer.Id.To_8_bytes_array_BigEndian(), customer.Name);
+
+                    //Committing entry
+                    t.Commit();
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+
+        }
+
+        /// <summary>
+        /// Inserting orders
+        /// </summary>
+        /// <param name="orders"></param>
+        void Test_InsertOrders(IEnumerable<Order> orders)
+        {
+            try
+            {
+                /*
+                We are going to store all orders from all customers in one table.
+                Later we are planning to search orders:
+                    1. by Order.Id
+                    2. by Order.udtCreated From-To
+                    3. by Order.CustomerId and Order.udtCreated From-To
+                */
+
+                using (var t = engine.GetTransaction())
+                {
+                    //This line with a list of tables we need in case if we modify morethen 1 table inside of transaction
+                    t.SynchronizeTables("Orders");
+
+                    foreach (var order in orders)
+                    {
+                        bool newEntity = order.Id == 0;
+                        if (newEntity)
+                            order.Id = t.ObjectGetNewIdentity<long>("Orders");
+                        
+                        t.ObjectInsert("Orders", new DBreeze.Objects.DBreezeObject<Order>
+                        {
+                            NewEntity = newEntity,
+                            Indexes = new List<DBreeze.Objects.DBreezeIndex>
+                             {
+                                 //to Get order by ID
+                                 new DBreeze.Objects.DBreezeIndex(1,order.Id) { PrimaryIndex = true },
+                                 //to get orders in specified time interval
+                                 new DBreeze.Objects.DBreezeIndex(2,order.udtCreated),
+                                 //to get orders in specified time range for specific customer
+                                 new DBreeze.Objects.DBreezeIndex(3,order.CustomerId, order.udtCreated)
+                             },
+                            Entity = order  //Setting entity
+                        }, false);  //set last parameter to true, if batch operation speed unsatisfactory
+                    }
+
+                    //Committing all changes
+                    t.Commit();
+                    
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+
+        void Test_GetOrdersByDateTimeRange(DateTime from, DateTime to)
+        {
+            Console.WriteLine("--------Test_GetOrdersByDateTimeRange--------");
+            try
+            {
+                using (var t = engine.GetTransaction())
+                {
+
+
+                    foreach (var row in t.SelectForwardFromTo<byte[], byte[]>("Orders",
+                        2.ChainIndex(from, long.MinValue), true,
+                        2.ChainIndex(to, long.MaxValue), true))
+                    {
+                        var obj = row.ObjectGet<Order>();
+                        if (obj != null)
+                            Console.WriteLine(obj.Entity.Id + " " + obj.Entity.udtCreated.ToString("dd.MM.yyyy HH:mm:ss.fff") + " " + obj.Entity.CustomerId);
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            Console.WriteLine("-------------------------------------");
+        }
+
+
+        void Test_GetOrdersByCustomerIdAndDateTimeRange(long customerId, DateTime from, DateTime to)
+        {
+            Console.WriteLine("--------Test_GetOrdersByCustomerIdAndDateTimeRange--------");
+            try
+            {
+                using (var t = engine.GetTransaction())
+                {
+
+
+                    foreach (var row in t.SelectForwardFromTo<byte[], byte[]>("Orders", 
+                        3.ChainIndex(customerId, from, long.MinValue), true,
+                        3.ChainIndex(customerId, to, long.MaxValue), true))
+                    {
+                        var obj = row.ObjectGet<Order>();
+                        if (obj != null)
+                            Console.WriteLine(obj.Entity.Id + " " + obj.Entity.udtCreated.ToString("dd.MM.yyyy HH:mm:ss.fff") + " " + obj.Entity.CustomerId);                        
+                    }
+                    
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            Console.WriteLine("-------------------------------------");
+        }
+
+
+        void Test_GetCustomerById(long customerId)
+        {           
+            Console.WriteLine("--------Test_GetCustomerByFreeText--------");
+            try
+            {
+                using (var t = engine.GetTransaction())
+                {
+                    var obj = t.Select<byte[], byte[]>("Customers", 1.ChainIndex(customerId)).ObjectGet<Customer>();
+                    if (obj != null)
+                        Console.WriteLine(obj.Entity.Id + " " + obj.Entity.Name);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            Console.WriteLine("-------------------------------------");
+        }
+
+        /// <summary>
+        /// Test_GetCustomerByFreeText
+        /// </summary>
+        /// <param name="text"></param>
+        void Test_GetCustomerByFreeText(string text)
+        {
+            Console.WriteLine("--------Test_GetCustomerByFreeText--------");
+            try
+            {
+                using (var t = engine.GetTransaction())
+                {
+                    foreach (var doc in t.TextSearch("TS_Customers").BlockAnd(text).GetDocumentIDs())
+                    {
+                        var obj = t.Select<byte[], byte[]>("Customers", 1.ChainIndex(doc)).ObjectGet<Customer>();
+                        if (obj != null)
+                            Console.WriteLine(obj.Entity.Id + " " + obj.Entity.Name);
+                    }
+                    
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+
+            Console.WriteLine("-------------------------------------");
+        }
+    }
+}
+
+```

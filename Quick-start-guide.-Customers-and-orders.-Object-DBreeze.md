@@ -307,7 +307,7 @@ namespace DbsRestorer
 
         void Test_GetCustomerById(long customerId)
         {           
-            Console.WriteLine("--------Test_GetCustomerByFreeText--------");
+            Console.WriteLine("--------Test_GetCustomerById--------");
             try
             {
                 using (var t = engine.GetTransaction())
@@ -354,10 +354,11 @@ namespace DbsRestorer
     }
 }
 
+
 ```
 
 ```
-Test_GetCustomerByFreeText
+Test_GetCustomerById
 2 Michael Hinze
 
 Test_GetCustomerByFreeText

@@ -356,6 +356,7 @@ namespace DbsRestorer
 
 ```
 
+```
 Test_GetCustomerByFreeText
 >2 Michael Hinze
 
@@ -396,3 +397,4 @@ Test_GetOrdersByCustomerIdAndDateTimeRange
 11 24.03.2017 10:26:04.191 2
 12 24.03.2017 10:26:04.191 2
 13 24.03.2017 10:26:04.191 2
+```

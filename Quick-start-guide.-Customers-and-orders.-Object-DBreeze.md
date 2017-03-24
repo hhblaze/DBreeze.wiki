@@ -212,8 +212,8 @@ namespace DbsRestorer
 
 
                     foreach (var row in t.SelectForwardFromTo<byte[], byte[]>("Orders",
-                        2.ChainIndex(from, long.MinValue), true,
-                        2.ChainIndex(to, long.MaxValue), true))
+                        2.ToIndex(from, long.MinValue), true,
+                        2.ToIndex(to, long.MaxValue), true))
                     {
                         var obj = row.ObjectGet<Order>();
                         if (obj != null)
@@ -240,8 +240,8 @@ namespace DbsRestorer
 
 
                     foreach (var row in t.SelectForwardFromTo<byte[], byte[]>("Orders", 
-                        3.ChainIndex(customerId, from, long.MinValue), true,
-                        3.ChainIndex(customerId, to, long.MaxValue), true))
+                        3.ToIndex(customerId, from, long.MinValue), true,
+                        3.ToIndex(customerId, to, long.MaxValue), true))
                     {
                         var obj = row.ObjectGet<Order>();
                         if (obj != null)
@@ -265,7 +265,7 @@ namespace DbsRestorer
             {
                 using (var t = engine.GetTransaction())
                 {
-                    var obj = t.Select<byte[], byte[]>("Customers", 1.ChainIndex(customerId)).ObjectGet<Customer>();
+                    var obj = t.Select<byte[], byte[]>("Customers", 1.ToIndex(customerId)).ObjectGet<Customer>();
                     if (obj != null)
                         Console.WriteLine(obj.Entity.Id + " " + obj.Entity.Name);
                 }
@@ -290,7 +290,7 @@ namespace DbsRestorer
                 {
                     foreach (var doc in t.TextSearch("TS_Customers").BlockAnd(text).GetDocumentIDs())
                     {
-                        var obj = t.Select<byte[], byte[]>("Customers", 1.ChainIndex(doc)).ObjectGet<Customer>();
+                        var obj = t.Select<byte[], byte[]>("Customers", 1.ToIndex(doc)).ObjectGet<Customer>();
                         if (obj != null)
                             Console.WriteLine(obj.Entity.Id + " " + obj.Entity.Name);
                     }

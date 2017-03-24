@@ -51,7 +51,6 @@ namespace DbsRestorer
 
         public void Start()
         {
-
             //Inserting CustomerId 1
             var customer = new Customer() { Name = "Tino Zanner" };
             Test_InsertCustomer(customer);
@@ -61,6 +60,9 @@ namespace DbsRestorer
                 Enumerable.Range(1, 5)
                 .Select(r => new Order { CustomerId = customer.Id })
                 );
+
+            //Test update order 
+            //Test_UpdateOrder(3);
 
             //Inserting CustomerId 2
             customer = new Customer() { Name = "Michael Hinze" };
@@ -110,14 +112,15 @@ namespace DbsRestorer
 
                 using (var t = engine.GetTransaction())
                 {
-                    //https://goo.gl/Kwm9aq
+                    //Documentation https://goo.gl/Kwm9aq
                     //This line with a list of tables we need in case if we modify morethen 1 table inside of transaction
                     t.SynchronizeTables("Customers");
 
                     bool newEntity = customer.Id == 0;
                     if(newEntity)
                         customer.Id = t.ObjectGetNewIdentity<long>("Customers");
-                    
+
+                    //Documentation https://goo.gl/YtWnAJ
                     t.ObjectInsert("Customers", new DBreeze.Objects.DBreezeObject<Customer>
                     {
                         NewEntity = newEntity,
@@ -129,10 +132,11 @@ namespace DbsRestorer
                         }
                     }, false);
 
+                    //Documentation https://goo.gl/s8vtRG
                     //Setting text search index. We will store text-search 
                     //indexes concerning customers in table "TS_Customers".
                     //Second parameter is a reference to the customer ID.
-                    t.TextInsert("TS_Customers", customer.Id.To_8_bytes_array_BigEndian(), customer.Name);
+                    t.TextInsert("TS_Customers", customer.Id.ToBytes(), customer.Name);
 
                     //Committing entry
                     t.Commit();
@@ -201,6 +205,49 @@ namespace DbsRestorer
             }
         }
 
+        /// <summary>
+        /// Updating order 3
+        /// </summary>
+        /// <param name="orderId"></param>
+        void Test_UpdateOrder(long orderId)
+        {
+            try
+            {  
+
+                using (var t = engine.GetTransaction())
+                {
+                    //This line with a list of tables we need in case if we modify morethen 1 table inside of transaction
+                    //Documentation https://goo.gl/Kwm9aq
+                    t.SynchronizeTables("Orders");
+
+                    var ord = t.Select<byte[], byte[]>("Orders", 1.ToIndex(orderId)).ObjectGet<Order>();
+                    if (ord == null)
+                        return;
+
+                    ord.Entity.udtCreated = new DateTime(1977, 1, 1);
+                    ord.Indexes = new List<DBreeze.Objects.DBreezeIndex>()
+                    {
+                          //to Get order by ID
+                                 new DBreeze.Objects.DBreezeIndex(1,ord.Entity.Id) { PrimaryIndex = true },
+                                 //to get orders in specified time interval
+                                 new DBreeze.Objects.DBreezeIndex(2,ord.Entity.udtCreated), //AddPrimaryToTheEnd by default is true
+                                 //to get orders in specified time range for specific customer
+                                 new DBreeze.Objects.DBreezeIndex(3,ord.Entity.CustomerId, ord.Entity.udtCreated)
+                    };
+
+                    t.ObjectInsert<Order>("Orders", ord, false);
+                    
+                    //Committing all changes
+                    t.Commit();
+
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
 
         void Test_GetOrdersByDateTimeRange(DateTime from, DateTime to)
         {
@@ -210,7 +257,7 @@ namespace DbsRestorer
                 using (var t = engine.GetTransaction())
                 {
 
-
+                    //Documentation https://goo.gl/1oFneq
                     foreach (var row in t.SelectForwardFromTo<byte[], byte[]>("Orders",
                         2.ToIndex(from, long.MinValue), true,
                         2.ToIndex(to, long.MaxValue), true))

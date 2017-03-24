@@ -62,7 +62,7 @@ namespace DbsRestorer
                 );
 
             //Test update order 
-            //Test_UpdateOrder(3);
+            Test_UpdateOrder(3);
 
             //Inserting CustomerId 2
             customer = new Customer() { Name = "Michael Hinze" };
@@ -353,6 +353,5 @@ namespace DbsRestorer
         }
     }
 }
-
 
 ```

@@ -358,14 +358,14 @@ namespace DbsRestorer
 
 ```
 Test_GetCustomerByFreeText
->2 Michael Hinze
+2 Michael Hinze
 
 Test_GetCustomerByFreeText
->2 Michael Hinze
+2 Michael Hinze
 
 All orders
 Test_GetOrdersByDateTimeRange
->3 01.01.1977 00:00:00.000 1
+3 01.01.1977 00:00:00.000 1
 1 24.03.2017 10:26:03.411 1
 2 24.03.2017 10:26:03.517 1
 4 24.03.2017 10:26:03.518 1
@@ -381,7 +381,7 @@ Test_GetOrdersByDateTimeRange
 
 Orders of customer 1
 Test_GetOrdersByCustomerIdAndDateTimeRange
->3 01.01.1977 00:00:00.000 1
+3 01.01.1977 00:00:00.000 1
 1 24.03.2017 10:26:03.411 1
 2 24.03.2017 10:26:03.517 1
 4 24.03.2017 10:26:03.518 1
@@ -389,7 +389,7 @@ Test_GetOrdersByCustomerIdAndDateTimeRange
 
 Orders of customer 2
 Test_GetOrdersByCustomerIdAndDateTimeRange
->6 24.03.2017 10:26:04.191 2
+6 24.03.2017 10:26:04.191 2
 7 24.03.2017 10:26:04.191 2
 8 24.03.2017 10:26:04.191 2
 9 24.03.2017 10:26:04.191 2

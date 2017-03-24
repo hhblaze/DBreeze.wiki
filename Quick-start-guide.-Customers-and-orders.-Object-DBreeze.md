@@ -257,7 +257,7 @@ namespace DbsRestorer
                 using (var t = engine.GetTransaction())
                 {
 
-                    //Documentation https://goo.gl/1oFneq
+                    //Documentation https://goo.gl/MbZAsB
                     foreach (var row in t.SelectForwardFromTo<byte[], byte[]>("Orders",
                         2.ToIndex(from, long.MinValue), true,
                         2.ToIndex(to, long.MaxValue), true))

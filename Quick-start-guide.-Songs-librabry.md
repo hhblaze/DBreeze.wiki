@@ -189,11 +189,11 @@ I want it all
 
                 //------------  search using text-search engine
 
-                foreach (var el in t.TextSearch("SongsText").Block("jazz").GetDocumentIDs())
+ foreach (var el in t.TextSearch("SongsText").Block("jazz").GetDocumentIDs())
                 {
-                    Song s = t.Select<byte[], byte>("Songs", 1.ToIndex(el)).ObjectGet<Song>().Entity;
-                    if(s != null)
-                        Console.WriteLine(s.Titel);
+                    var o = t.Select<byte[], byte>("Songs", 1.ToIndex(el)).ObjectGet<Song>();
+                    if (o != null)
+                        Console.WriteLine(o.Entity.Titel);
                 }
                 /*
                  Bicycle Race
@@ -201,9 +201,9 @@ I want it all
 
                 foreach (var el in t.TextSearch("SongsText").Block("queen rac").GetDocumentIDs())
                 {
-                    Song s = t.Select<byte[], byte>("Songs", 1.ToIndex(el)).ObjectGet<Song>().Entity;
-                    if (s != null)
-                        Console.WriteLine(s.Titel);
+                    var o = t.Select<byte[], byte>("Songs", 1.ToIndex(el)).ObjectGet<Song>();
+                    if (o != null)
+                        Console.WriteLine(o.Entity.Titel);
                 }
                 /*
                  I want it all - comes inside because belongs to album The Miracle

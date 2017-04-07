@@ -32,7 +32,7 @@ public class Song
 
         }
 
- //inserting 
+//inserting 
             using (var t = engine.GetTransaction())
             {
                 Song s = new Song
@@ -55,7 +55,7 @@ public class Song
                         {
                             new DBreeze.Objects.DBreezeIndex(1,s.Id) { PrimaryIndex = true },
                             new DBreeze.Objects.DBreezeIndex(2,s.SongReleaseDate),
-                            new DBreeze.Objects.DBreezeIndex(3,s.ArtistId,s.SongReleaseDate)
+                            new DBreeze.Objects.DBreezeIndex(3,s.ArtistId, s.SongReleaseDate)
                         }
                 });
 
@@ -146,7 +146,7 @@ public class Song
             using (var t = engine.GetTransaction())
             {
                 //Show all titles
-                foreach (var el in t.SelectForwardFromTo<byte[], Song>("Songs", 1.ToIndex(long.MinValue), true, 1.ToIndex(long.MaxValue), true))
+                foreach (var el in t.SelectForwardFromTo<byte[], byte[]>("Songs", 1.ToIndex(long.MinValue), true, 1.ToIndex(long.MaxValue), true))
                 {
                     //Console.WriteLine(el.ObjectGet<Song>().Entity.Titel);
                 }
@@ -158,7 +158,7 @@ I want it all
              */
 
                 //Show titles, released up to year 1975
-                foreach (var el in t.SelectForwardFromTo<byte[], Song>("Songs", 2.ToIndex(DateTime.MinValue), true, 2.ToIndex(new DateTime(1975,1,1)), true))
+                foreach (var el in t.SelectForwardFromTo<byte[], byte[]>("Songs", 2.ToIndex(DateTime.MinValue), true, 2.ToIndex(new DateTime(1975,1,1)), true))
                 {
                     //Console.WriteLine(el.ObjectGet<Song>().Entity.Titel);
                 }
@@ -168,7 +168,7 @@ I want it all
                              */              
 
                 //Show all Queen titles (Queen id is 2)
-                foreach (var el in t.SelectForwardFromTo<byte[], Song>("Songs", 3.ToIndex((long)2,DateTime.MinValue), true, 3.ToIndex((long)2,DateTime.MaxValue), true))
+                foreach (var el in t.SelectForwardFromTo<byte[], byte[]>("Songs", 3.ToIndex((long)2,DateTime.MinValue), true, 3.ToIndex((long)2,DateTime.MaxValue), true))
                 {
                     //Console.WriteLine(el.ObjectGet<Song>().Entity.Titel);
                 }
@@ -178,9 +178,9 @@ I want it all
                  */
 
                 //Show all Queen titles up to year 1983 (Queen id is 2)
-                foreach (var el in t.SelectForwardFromTo<byte[], Song>("Songs", 3.ToIndex((long)2, DateTime.MinValue), true, 3.ToIndex((long)2, new DateTime(1983, 1, 1)), true))
+                foreach (var el in t.SelectForwardFromTo<byte[], byte[]>("Songs", 3.ToIndex((long)2, DateTime.MinValue), true, 3.ToIndex((long)2, new DateTime(1983, 1, 1)), true))
                 {
-                    //Console.WriteLine(el.ObjectGet<Song>().Entity.Titel);
+                    Console.WriteLine(el.ObjectGet<Song>().Entity.Titel);
                 }
                 /*
                   Bicycle Race                  
@@ -189,9 +189,9 @@ I want it all
 
                 //------------  search using text-search engine
 
- foreach (var el in t.TextSearch("SongsText").Block("jazz").GetDocumentIDs())
+                foreach (var el in t.TextSearch("SongsText").Block("jazz").GetDocumentIDs())
                 {
-                    var o = t.Select<byte[], byte>("Songs", 1.ToIndex(el)).ObjectGet<Song>();
+                    var o = t.Select<byte[], byte[]>("Songs", 1.ToIndex(el)).ObjectGet<Song>();
                     if (o != null)
                         Console.WriteLine(o.Entity.Titel);
                 }
@@ -201,7 +201,7 @@ I want it all
 
                 foreach (var el in t.TextSearch("SongsText").Block("queen rac").GetDocumentIDs())
                 {
-                    var o = t.Select<byte[], byte>("Songs", 1.ToIndex(el)).ObjectGet<Song>();
+                    var o = t.Select<byte[], byte[]>("Songs", 1.ToIndex(el)).ObjectGet<Song>();
                     if (o != null)
                         Console.WriteLine(o.Entity.Titel);
                 }
@@ -209,6 +209,8 @@ I want it all
                  I want it all - comes inside because belongs to album The Miracle
                  Bicycle Race
                  */
+
+
 
             }
 

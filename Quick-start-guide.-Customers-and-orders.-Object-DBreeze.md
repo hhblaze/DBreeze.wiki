@@ -8,7 +8,7 @@ using DBreeze;
 using DBreeze.Utils;
 using System.Linq;
 
-namespace DbreezeExamples
+namespace DBreezeExamples
 {
     public class CustomersAndOrders
     {

@@ -107,7 +107,7 @@ namespace DBreezeExamples
             {
                 /*
                     We are going to store all customers in one table
-                    Later we are going to search customer by its ID and by Name
+                    Later we are going to search customers by their IDs and Names
                 */
 
                 using (var t = engine.GetTransaction())

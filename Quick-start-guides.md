@@ -1,6 +1,6 @@
 [Customers and orders. Object DBreeze](https://github.com/hhblaze/DBreeze/wiki/Quick-start-guide.-Customers-and-orders.-Object-DBreeze)
 
-[Songs library. Object DBreeze](https://github.com/hhblaze/DBreeze/wiki/Quick-start-guide.-Songs-librabry)
+[Songs library. Object DBreeze](https://github.com/hhblaze/DBreeze/wiki/Quick-start-guide.-Songs-library)
 
 [Customers and orders. Traditional DBreeze](https://github.com/hhblaze/DBreeze/wiki/Quick-start-guide.-Customers-and-orders.-Traditional-DBreeze)
 

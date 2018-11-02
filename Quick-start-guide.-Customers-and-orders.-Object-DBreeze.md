@@ -113,7 +113,7 @@ namespace DBreezeExamples
                 using (var t = engine.GetTransaction())
                 {
                     //Documentation https://goo.gl/Kwm9aq
-                    //This line with a list of tables we need in case if we modify more then 1 table inside of transaction
+                    //This line with a list of tables we need in case if we modify more than 1 table inside of transaction
                     t.SynchronizeTables("Customers");
 
                     bool newEntity = customer.Id == 0;

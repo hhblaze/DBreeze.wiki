@@ -1,3 +1,4 @@
+
 ```C#
 using DBreeze;
 using DBreeze.Utils;
@@ -18,7 +19,7 @@ public class Song
             public string ArtistName { get; set; } = "";
             public long ArtistId { get; set; }
             public DateTime SongReleaseDate { get; set; }
-            public string Titel { get; set; }
+            public string Title { get; set; }
             public string Album { get; set; }
 
             /// <summary>
@@ -27,12 +28,12 @@ public class Song
             /// <returns></returns>
             public string ContainsText()
             {
-                return ArtistName + " " + Titel + " "+ Album;
+                return ArtistName + " " + Title + " "+ Album;
             }
 
         }
 
-//inserting 
+            //inserting 
             using (var t = engine.GetTransaction())
             {
                 Song s = new Song
@@ -43,7 +44,7 @@ public class Song
                     Album = "Revolver",
                     Path = @"C:\Songs\786788779.mp3",
                     SongReleaseDate = new DateTime(1966, 9, 5),
-                    Titel = "Eleanor Rigby"
+                    Title = "Eleanor Rigby"
                 };
 
                 t.ObjectInsert<Song>("Songs", new DBreeze.Objects.DBreezeObject<Song>
@@ -70,7 +71,7 @@ public class Song
                     Album = "Revolver",
                     Path = @"C:\Songs\786788780.mp3",
                     SongReleaseDate = new DateTime(1966, 9, 5),
-                    Titel = "Yellow Submarine"
+                    Title = "Yellow Submarine"
                 };
 
                 t.ObjectInsert<Song>("Songs", new DBreeze.Objects.DBreezeObject<Song>
@@ -95,7 +96,7 @@ public class Song
                     Album = "Jazz",
                     Path = @"C:\Songs\786788781.mp3",
                     SongReleaseDate = new DateTime(1978, 11, 10),
-                    Titel = "Bicycle Race"
+                    Title = "Bicycle Race"
                 };
 
                 t.ObjectInsert<Song>("Songs", new DBreeze.Objects.DBreezeObject<Song>
@@ -120,7 +121,7 @@ public class Song
                     Album = "The Miracle",
                     Path = @"C:\Songs\786788782.mp3",
                     SongReleaseDate = new DateTime(1989, 05, 22),
-                    Titel = "I want it all"
+                    Title = "I want it all"
                 };
 
                 t.ObjectInsert<Song>("Songs", new DBreeze.Objects.DBreezeObject<Song>
@@ -148,19 +149,19 @@ public class Song
                 //Show all titles
                 foreach (var el in t.SelectForwardFromTo<byte[], byte[]>("Songs", 1.ToIndex(long.MinValue), true, 1.ToIndex(long.MaxValue), true))
                 {
-                    //Console.WriteLine(el.ObjectGet<Song>().Entity.Titel);
+                    //Console.WriteLine(el.ObjectGet<Song>().Entity.Title);
                 }
                 /*
-Eleanor Rigby
-Yellow Submarine
-Bicycle Race   
-I want it all 
-             */
+                  Eleanor Rigby
+                  Yellow Submarine
+                  Bicycle Race   
+                  I want it all 
+                */
 
                 //Show titles, released up to year 1975
                 foreach (var el in t.SelectForwardFromTo<byte[], byte[]>("Songs", 2.ToIndex(DateTime.MinValue), true, 2.ToIndex(new DateTime(1975,1,1)), true))
                 {
-                    //Console.WriteLine(el.ObjectGet<Song>().Entity.Titel);
+                    //Console.WriteLine(el.ObjectGet<Song>().Entity.Title);
                 }
                 /*
                  Eleanor Rigby
@@ -170,7 +171,7 @@ I want it all
                 //Show all Queen titles (Queen id is 2)
                 foreach (var el in t.SelectForwardFromTo<byte[], byte[]>("Songs", 3.ToIndex((long)2,DateTime.MinValue), true, 3.ToIndex((long)2,DateTime.MaxValue), true))
                 {
-                    //Console.WriteLine(el.ObjectGet<Song>().Entity.Titel);
+                    //Console.WriteLine(el.ObjectGet<Song>().Entity.Title);
                 }
                 /*
                   Bicycle Race
@@ -180,7 +181,7 @@ I want it all
                 //Show all Queen titles up to year 1983 (Queen id is 2)
                 foreach (var el in t.SelectForwardFromTo<byte[], byte[]>("Songs", 3.ToIndex((long)2, DateTime.MinValue), true, 3.ToIndex((long)2, new DateTime(1983, 1, 1)), true))
                 {
-                    Console.WriteLine(el.ObjectGet<Song>().Entity.Titel);
+                    Console.WriteLine(el.ObjectGet<Song>().Entity.Title);
                 }
                 /*
                   Bicycle Race                  
@@ -193,7 +194,7 @@ I want it all
                 {
                     var o = t.Select<byte[], byte[]>("Songs", 1.ToIndex(el)).ObjectGet<Song>();
                     if (o != null)
-                        Console.WriteLine(o.Entity.Titel);
+                        Console.WriteLine(o.Entity.Title);
                 }
                 /*
                  Bicycle Race
@@ -203,7 +204,7 @@ I want it all
                 {
                     var o = t.Select<byte[], byte[]>("Songs", 1.ToIndex(el)).ObjectGet<Song>();
                     if (o != null)
-                        Console.WriteLine(o.Entity.Titel);
+                        Console.WriteLine(o.Entity.Title);
                 }
                 /*
                  I want it all - comes inside because belongs to album The Miracle

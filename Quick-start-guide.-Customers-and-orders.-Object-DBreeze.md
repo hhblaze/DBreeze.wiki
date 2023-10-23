@@ -114,7 +114,7 @@ namespace DBreezeExamples
                 {
                     //Documentation https://goo.gl/Kwm9aq
                     //This line with a list of tables we need in case if we modify more than 1 table inside of transaction
-                    t.SynchronizeTables("Customers");
+                    t.SynchronizeTables("Customers", "TS_Customers");
 
                     bool newEntity = customer.Id == 0;
                     if(newEntity)
